@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:${user.dir}/storage/local-db/fuchuang;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: true
+  h2:
+    console:
+      enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: local-secret-key-local-secret-key-local-secret-key-1234567890
+    expiration-minutes: 1440
+  ai:
+    enabled: false
+    base-url: http://localhost
+    api-key: local
+    model: local-model
+    chat-path: /chat/completions
+    connect-timeout-seconds: 5
+    read-timeout-seconds: 5
+  storage:
+    upload-dir: ${user.dir}/storage/uploads
+    max-file-size-bytes: 20971520
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173

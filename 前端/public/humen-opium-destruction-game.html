@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虎门销烟课堂互动小游戏</title>
+  <style>
+    :root {
+      --bg1: #0d2b45;
+      --bg2: #174e72;
+      --sea: #1f7aa8;
+      --foam: rgba(255,255,255,.35);
+      --gold: #f3c96b;
+      --sand: #d6b07c;
+      --panel: rgba(9, 27, 43, 0.88);
+      --panel-light: rgba(255, 255, 255, 0.08);
+      --ok: #60d394;
+      --danger: #ff6b6b;
+      --text: #f7fbff;
+      --muted: #c9d8e6;
+      --shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg2), var(--bg1));
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.08), transparent 18%),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,.06), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent 30%);
+      pointer-events: none;
+    }
+
+    .game {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .scene.active { display: flex; }
+
+    .sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #2f6d98 0%, #1a4a72 48%, #16405f 100%);
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      top: 48px;
+      right: 80px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,244,177,.95) 0%, rgba(255,214,101,.7) 60%, rgba(255,214,101,0) 76%);
+      filter: blur(1px);
+      animation: glow 4s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { transform: scale(1); opacity: .95; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .cloud {
+      position: absolute;
+      width: 180px;
+      height: 60px;
+      background: rgba(255,255,255,.18);
+      border-radius: 999px;
+      filter: blur(2px);
+      animation: drift linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: inherit;
+    }
+    .cloud::before { width: 100px; height: 70px; left: 22px; top: -18px; }
+    .cloud::after { width: 90px; height: 60px; right: 20px; top: -10px; }
+    .c1 { top: 90px; left: -220px; animation-duration: 32s; }
+    .c2 { top: 170px; left: -260px; animation-duration: 42s; transform: scale(.8); }
+    .c3 { top: 60px; left: -280px; animation-duration: 50s; transform: scale(1.1); opacity: .8; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 420px)); }
+    }
+
+    .sea {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42%;
+      background: linear-gradient(180deg, #1c89ba, #105170 72%);
+    }
+
+    .wave, .wave2 {
+      position: absolute;
+      left: -20%;
+      bottom: 34%;
+      width: 140%;
+      height: 120px;
+      background: radial-gradient(ellipse at top, rgba(255,255,255,.35), rgba(255,255,255,0) 60%);
+      opacity: .38;
+      animation: wave 8s linear infinite;
+    }
+    .wave2 {
+      bottom: 30%;
+      opacity: .22;
+      animation-duration: 12s;
+      animation-direction: reverse;
+    }
+    @keyframes wave {
+      from { transform: translateX(0); }
+      to { transform: translateX(12%); }
+    }
+
+    .dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 22%;
+      height: 80px;
+      background: linear-gradient(180deg, #7f5b3d, #5f4128);
+      box-shadow: 0 -4px 0 rgba(255,255,255,.05) inset;
+    }
+
+    .ship {
+      position: absolute;
+      bottom: 30%;
+      width: 220px;
+      height: 110px;
+      animation: floatShip 4.8s ease-in-out infinite;
+    }
+    .ship.left { left: 8%; }
+    .ship.right { right: 7%; animation-delay: 1.2s; transform: scale(.9); }
+    .ship .body {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 0;
+      height: 42px;
+      background: linear-gradient(180deg, #4e301c, #2b170d);
+      clip-path: polygon(6% 0, 94% 0, 100% 42%, 84% 100%, 16% 100%, 0 42%);
+    }
+    .ship .mast {
+      position: absolute;
+      width: 7px;
+      height: 76px;
+      left: 105px;
+      bottom: 36px;
+      background: #d9c3a0;
+      border-radius: 4px;
+    }
+    .ship .sail {
+      position: absolute;
+      width: 74px;
+      height: 70px;
+      bottom: 46px;
+      background: linear-gradient(180deg, #f0e6cf, #ddd0b0);
+      clip-path: polygon(0 0, 100% 16%, 78% 100%, 0 78%);
+      opacity: .92;
+    }
+    .ship .sail.leftSail { left: 34px; }
+    .ship .sail.rightSail { left: 108px; transform: scaleX(-1) scale(.9); }
+
+    @keyframes floatShip {
+      0%,100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+
+    .panel {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 94vw);
+      border-radius: 26px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      background: rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(243,201,107,.14);
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: .5px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .title {
+      font-size: clamp(28px, 4.3vw, 50px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin-top: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 24px;
+      padding: 30px;
+      min-height: 420px;
+      align-items: center;
+    }
+
+    .hero-card {
+      border-radius: 22px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 20px;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .rule {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .rule-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(243,201,107,.18);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f6ce75, #d9982d);
+      color: #17212c;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(217,152,45,.25);
+    }
+
+    .btn-secondary {
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .scene-panel {
+      width: min(1100px, 96vw);
+      height: min(740px, 92vh);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 20px 20px 0 0;
+      background: rgba(7, 21, 34, 0.9);
+      border: 1px solid rgba(255,255,255,.08);
+      border-bottom: none;
+    }
+
+    .meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .progress {
+      width: 220px;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #77e3ff, #ffe08a);
+      transition: width .35s ease;
+    }
+
+    .play-area {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0 0 24px 24px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(7, 21, 34, 0.88);
+    }
+
+    .quiz-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(920px, 92vw);
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    .question-card {
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-top: 26px;
+    }
+
+    .question-title {
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 800;
+      margin-top: 12px;
+      line-height: 1.35;
+    }
+
+    .question-desc {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .options {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 18px;
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .option.correct {
+      background: rgba(96,211,148,.18);
+      border-color: rgba(96,211,148,.55);
+      box-shadow: 0 0 0 1px rgba(96,211,148,.18) inset;
+    }
+
+    .option.wrong {
+      background: rgba(255,107,107,.15);
+      border-color: rgba(255,107,107,.45);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      min-height: 52px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      line-height: 1.8;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .hunt-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .harbor-ui {
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+      width: min(1080px, 100%);
+      margin: 0 auto;
+    }
+
+    .mission-card {
+      width: min(520px, 88vw);
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(5, 18, 30, .86);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      margin-top: 16px;
+    }
+
+    .mission-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .count-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .count-box {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+    }
+
+    .crate {
+      position: absolute;
+      width: 68px;
+      height: 56px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #9b6d42, #6f4625);
+      border: 2px solid rgba(37,18,3,.35);
+      box-shadow: 0 12px 18px rgba(0,0,0,.22);
+      display: grid;
+      place-items: center;
+      color: #ffefca;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      user-select: none;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+
+    .crate::before, .crate::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: rgba(255,245,214,.18);
+    }
+    .crate::before { top: 12px; }
+    .crate::after { bottom: 12px; }
+
+    .crate.hit {
+      animation: pop .35s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe6a1, rgba(255,230,161,0));
+      pointer-events: none;
+      animation: spark .55s ease-out forwards;
+    }
+
+    @keyframes spark {
+      from { transform: scale(.5); opacity: 1; }
+      to { transform: translateY(-25px) scale(2.2); opacity: 0; }
+    }
+
+    .destroy-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #203e4f 0%, #1b3040 100%);
+    }
+
+    .ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32%;
+      background: linear-gradient(180deg, #8f6f51, #6f523a);
+    }
+
+    .pit {
+      position: absolute;
+      left: 50%;
+      bottom: 16%;
+      transform: translateX(-50%);
+      width: min(540px, 78vw);
+      height: 190px;
+      border-radius: 40px;
+      background: radial-gradient(circle at 50% 30%, rgba(135,227,255,.6), rgba(60,133,175,.92) 55%, rgba(20,62,92,1) 100%);
+      border: 8px solid #ccb28e;
+      box-shadow: inset 0 10px 24px rgba(255,255,255,.16), 0 14px 28px rgba(0,0,0,.22);
+      overflow: hidden;
+    }
+
+    .pit::before {
+      content: "石灰 + 盐卤池";
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: 800;
+      color: rgba(255,255,255,.85);
+      letter-spacing: 2px;
+      font-size: 14px;
+      text-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+
+    .pit-wave, .pit-wave2 {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at top, rgba(255,255,255,.35), rgba(255,255,255,0) 70%);
+      animation: pitwave 5.8s linear infinite;
+      opacity: .38;
+    }
+    .pit-wave { bottom: 26px; }
+    .pit-wave2 { bottom: 6px; animation-duration: 8s; animation-direction: reverse; opacity: .22; }
+
+    @keyframes pitwave {
+      from { transform: translateX(0); }
+      to { transform: translateX(8%); }
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: 16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.6);
+      animation: bubbleUp 3s linear infinite;
+      opacity: .7;
+    }
+    @keyframes bubbleUp {
+      from { transform: translateY(0) scale(.6); opacity: 0; }
+      15% { opacity: .8; }
+      to { transform: translateY(-130px) scale(1.2); opacity: 0; }
+    }
+
+    .drag-zone-label {
+      position: absolute;
+      top: 26px;
+      left: 26px;
+      z-index: 3;
+      width: min(460px, 86vw);
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(5, 18, 30, .86);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+    }
+
+    .drag-board {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: 7%;
+      height: 180px;
+      z-index: 3;
+    }
+
+    .draggable {
+      position: absolute;
+      width: 84px;
+      height: 66px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #9c7346, #6a4322);
+      border: 2px solid rgba(37,18,3,.35);
+      box-shadow: 0 12px 18px rgba(0,0,0,.22);
+      color: #ffecc3;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .draggable.dragging { cursor: grabbing; box-shadow: 0 18px 30px rgba(0,0,0,.3); }
+    .draggable.destroyed { animation: sink .8s ease forwards; pointer-events: none; }
+
+    @keyframes sink {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: translateY(90px) scale(.6); }
+    }
+
+    .smoke {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0));
+      filter: blur(3px);
+      animation: smokeRise 2.8s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes smokeRise {
+      from { transform: translateY(0) scale(.8); opacity: .75; }
+      to { transform: translateY(-110px) scale(1.8); opacity: 0; }
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(7, 21, 34, .88);
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: var(--shadow);
+      z-index: 8;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    .result-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(940px, 94vw);
+      padding: 28px;
+    }
+
+    .result-card {
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .score-big {
+      font-size: clamp(56px, 10vw, 100px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--gold);
+      margin-top: 16px;
+      text-shadow: 0 10px 30px rgba(0,0,0,.2);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .result-item {
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 18px;
+    }
+
+    .result-item .k {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result-item .v {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .teacher-note {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(243,201,107,.1);
+      border: 1px solid rgba(243,201,107,.2);
+      color: #ffefc5;
+      line-height: 1.8;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 20px;
+      border-radius: 4px;
+      opacity: .9;
+      animation: fall 2.8s linear forwards;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      to { transform: translateY(110vh) rotate(540deg); opacity: .1; }
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .title { font-size: 34px; }
+      .mission-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <div class="sky">
+      <div class="sun"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+      <div class="wave"></div>
+      <div class="wave2"></div>
+      <div class="sea"></div>
+      <div class="dock"></div>
+      <div class="ship left">
+        <div class="mast"></div>
+        <div class="sail leftSail"></div>
+        <div class="sail rightSail"></div>
+        <div class="body"></div>
+      </div>
+      <div class="ship right">
+        <div class="mast"></div>
+        <div class="sail leftSail"></div>
+        <div class="sail rightSail"></div>
+        <div class="body"></div>
+      </div>
+    </div>
+
+    <section class="scene active" id="sceneStart">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="brand">
+            <div class="tag">历史课堂 · HTML5互动小游戏</div>
+            <h2>虎门销烟：守护家国的行动</h2>
+          </div>
+          <button class="btn-secondary" id="showGuideBtn">玩法说明</button>
+        </div>
+        <div class="hero">
+          <div>
+            <div class="tag">沉浸式体验 + 知识问答 + 动画互动</div>
+            <h1 class="title">化身“禁烟行动小队”，
+              完成查缴、判断与销毁任务。</h1>
+            <p class="subtitle">
+              你将通过三个环节了解虎门销烟的历史背景与意义：先回答历史问题，再在港口查缴鸦片箱，最后把查获的鸦片投入销烟池中完成销毁。
+            </p>
+            <div class="actions">
+              <button class="btn-primary" id="startBtn">开始游戏</button>
+              <button class="btn-secondary" id="restartFromStartBtn">重置成绩</button>
+            </div>
+            <p class="footer-note">适用于课堂导入、知识巩固和互动展示。建议教师投屏使用，学生口头作答或小组竞赛。</p>
+          </div>
+          <div class="hero-card">
+            <h3>课堂玩法</h3>
+            <div class="rule-list">
+              <div class="rule"><div class="rule-index">1</div><div><strong>历史问答：</strong>判断与虎门销烟相关的人物、地点、意义等知识点。</div></div>
+              <div class="rule"><div class="rule-index">2</div><div><strong>港口查缴：</strong>在限定时间内点击出现的鸦片箱，完成查获任务。</div></div>
+              <div class="rule"><div class="rule-index">3</div><div><strong>模拟销烟：</strong>拖动鸦片箱到销烟池中，观看冒泡与烟雾动画，完成“销毁”。</div></div>
+              <div class="rule"><div class="rule-index">4</div><div><strong>结果总结：</strong>系统会自动给出得分和课堂点评。</div></div>
+            </div>
+            <p class="hint">小提示：本页面为纯前端单文件网页，可直接保存为 .html 后打开使用。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneQuiz">
+      <div class="scene-panel">
+        <div class="topbar">
+          <div class="meta">
+            <div class="pill">第一关：历史问答</div>
+            <div class="pill">得分：<span id="scoreText">0</span></div>
+          </div>
+          <div class="meta">
+            <div>进度</div>
+            <div class="progress"><span id="quizProgress"></span></div>
+          </div>
+        </div>
+        <div class="play-area">
+          <div class="quiz-wrap">
+            <div class="tag">任务一</div>
+            <div class="question-card">
+              <h2 id="questionNo">第 1 题</h2>
+              <div class="question-title" id="questionTitle"></div>
+              <p class="question-desc" id="questionDesc"></p>
+              <div class="options" id="options"></div>
+              <div class="feedback" id="feedback">请选择一个答案。</div>
+              <div class="actions">
+                <button class="btn-primary" id="nextQuestionBtn" disabled>下一题</button>
+                <button class="btn-secondary" id="backHomeBtn1">返回首页</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneHunt">
+      <div class="scene-panel">
+        <div class="topbar">
+          <div class="meta">
+            <div class="pill">第二关：港口查缴</div>
+            <div class="pill">总分：<span id="scoreText2">0</span></div>
+          </div>
+          <div class="meta">
+            <div class="pill">剩余时间：<span id="huntTime">15</span>s</div>
+            <div class="pill">已查获：<span id="caughtCount">0</span>/8</div>
+          </div>
+        </div>
+        <div class="play-area">
+          <div class="hunt-layer" id="huntLayer"></div>
+          <div class="harbor-ui">
+            <div class="mission-card">
+              <div class="tag">任务二</div>
+              <div class="mission-title">快速查缴港口中的鸦片箱</div>
+              <p class="question-desc">点击出现的“鸦片箱”，在倒计时结束前尽量多地完成查缴。每查获 1 箱可获得积分。</p>
+              <div class="count-grid">
+                <div class="count-box">目标：至少查获 8 箱</div>
+                <div class="count-box">规则：点击木箱即可</div>
+                <div class="count-box">奖励：每箱 +8 分</div>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="startHuntBtn">开始查缴</button>
+                <button class="btn-secondary" id="backHomeBtn2">返回首页</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneDestroy">
+      <div class="scene-panel">
+        <div class="topbar">
+          <div class="meta">
+            <div class="pill">第三关：模拟销烟</div>
+            <div class="pill">总分：<span id="scoreText3">0</span></div>
+          </div>
+          <div class="meta">
+            <div class="pill">已销毁：<span id="destroyCount">0</span>/<span id="destroyTarget">6</span></div>
+          </div>
+        </div>
+        <div class="play-area">
+          <div class="destroy-wrap" id="destroyWrap">
+            <div class="drag-zone-label">
+              <div class="tag">任务三</div>
+              <h2 style="margin-top:10px;">把鸦片箱拖入销烟池</h2>
+              <p class="question-desc">拖动木箱到中间的“石灰 + 盐卤池”中，完成模拟销毁。成功投入后会出现冒泡和烟雾动画。</p>
+            </div>
+            <div class="pit" id="pit">
+              <div class="pit-wave"></div>
+              <div class="pit-wave2"></div>
+            </div>
+            <div class="drag-board" id="dragBoard"></div>
+            <div class="ground"></div>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sceneResult">
+      <div class="result-wrap">
+        <div class="result-card">
+          <div class="tag">课堂总结</div>
+          <h1 class="title" style="margin-top:12px;">虎门销烟任务完成</h1>
+          <p class="subtitle">你已经通过历史问答、港口查缴和模拟销烟三个环节，完成了一次课堂互动体验。</p>
+          <div class="score-big" id="finalScore">0</div>
+          <div class="result-grid">
+            <div class="result-item"><div class="k">历史问答正确题数</div><div class="v" id="quizRight">0</div></div>
+            <div class="result-item"><div class="k">查获鸦片箱数量</div><div class="v" id="finalCaught">0</div></div>
+            <div class="result-item"><div class="k">成功销毁数量</div><div class="v" id="finalDestroyed">0</div></div>
+          </div>
+          <div class="teacher-note" id="teacherNote"></div>
+          <div class="actions">
+            <button class="btn-primary" id="playAgainBtn">再玩一次</button>
+            <button class="btn-secondary" id="backHomeBtn3">返回首页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      score: 0,
+      quizIndex: 0,
+      quizRight: 0,
+      huntStarted: false,
+      huntCaught: 0,
+      huntTimeLeft: 15,
+      huntTimer: null,
+      crateSpawner: null,
+      destroyTarget: 6,
+      destroyed: 0,
+      answered: false,
+    };
+
+    const quizData = [
+      {
+        title: "虎门销烟的主要领导者是谁？",
+        desc: "请选择最符合历史事实的一项。",
+        options: ["林则徐", "邓世昌", "张之洞", "左宗棠"],
+        answer: 0,
+        explain: "正确。虎门销烟是林则徐主持开展的禁烟行动，他是中国近代史上著名的爱国人物。"
+      },
+      {
+        title: "虎门销烟发生在今天我国的哪个省份？",
+        desc: "想一想虎门所在的地理位置。",
+        options: ["福建省", "广东省", "江苏省", "浙江省"],
+        answer: 1,
+        explain: "正确。虎门位于广东，销烟地点也在广东虎门海滩一带。"
+      },
+      {
+        title: "虎门销烟体现了怎样的历史精神？",
+        desc: "请选择最恰当的一项。",
+        options: ["闭关锁国", "安于现状", "维护民族利益、反抗侵略", "只重商业利益"],
+        answer: 2,
+        explain: "正确。虎门销烟体现了中国人民反对毒害、维护民族尊严和国家利益的斗争精神。"
+      },
+      {
+        title: "销烟使用的方法中，哪一项更符合史实？",
+        desc: "可从历史课本中的描述进行判断。",
+        options: ["直接焚烧", "沉入深井", "加入石灰和盐卤分解后冲入大海", "运往国外"],
+        answer: 2,
+        explain: "正确。历史上主要采用加入石灰、盐卤等方式处理，再将其排入海中。"
+      }
+    ];
+
+    const scenes = {
+      start: document.getElementById('sceneStart'),
+      quiz: document.getElementById('sceneQuiz'),
+      hunt: document.getElementById('sceneHunt'),
+      destroy: document.getElementById('sceneDestroy'),
+      result: document.getElementById('sceneResult')
+    };
+
+    const scoreEls = [
+      document.getElementById('scoreText'),
+      document.getElementById('scoreText2'),
+      document.getElementById('scoreText3')
+    ];
+
+    function showScene(name) {
+      Object.values(scenes).forEach(el => el.classList.remove('active'));
+      scenes[name].classList.add('active');
+      updateScore();
+    }
+
+    function updateScore() {
+      scoreEls.forEach(el => el.textContent = state.score);
+    }
+
+    function resetGame() {
+      state.score = 0;
+      state.quizIndex = 0;
+      state.quizRight = 0;
+      state.huntStarted = false;
+      state.huntCaught = 0;
+      state.huntTimeLeft = 15;
+      state.destroyed = 0;
+      state.answered = false;
+      clearInterval(state.huntTimer);
+      clearInterval(state.crateSpawner);
+      document.getElementById('huntLayer').innerHTML = '';
+      document.getElementById('dragBoard').innerHTML = '';
+      document.getElementById('caughtCount').textContent = '0';
+      document.getElementById('huntTime').textContent = '15';
+      document.getElementById('destroyCount').textContent = '0';
+      document.getElementById('destroyTarget').textContent = state.destroyTarget;
+      document.getElementById('feedback').textContent = '请选择一个答案。';
+      document.getElementById('nextQuestionBtn').disabled = true;
+      document.getElementById('quizProgress').style.width = '0%';
+      updateScore();
+    }
+
+    function renderQuestion() {
+      const q = quizData[state.quizIndex];
+      state.answered = false;
+      document.getElementById('questionNo').textContent = `第 ${state.quizIndex + 1} 题`;
+      document.getElementById('questionTitle').textContent = q.title;
+      document.getElementById('questionDesc').textContent = q.desc;
+      document.getElementById('feedback').textContent = '请选择一个答案。';
+      document.getElementById('nextQuestionBtn').disabled = true;
+      document.getElementById('quizProgress').style.width = `${(state.quizIndex / quizData.length) * 100}%`;
+
+      const wrap = document.getElementById('options');
+      wrap.innerHTML = '';
+      q.options.forEach((text, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ${text}`;
+        btn.addEventListener('click', () => answerQuestion(idx, btn));
+        wrap.appendChild(btn);
+      });
+    }
+
+    function answerQuestion(selected, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = quizData[state.quizIndex];
+      const options = [...document.querySelectorAll('.option')];
+      options.forEach((el, idx) => {
+        el.disabled = true;
+        if (idx === q.answer) el.classList.add('correct');
+      });
+
+      if (selected === q.answer) {
+        state.score += 15;
+        state.quizRight += 1;
+        document.getElementById('feedback').textContent = `回答正确！${q.explain}`;
+      } else {
+        btnEl.classList.add('wrong');
+        document.getElementById('feedback').textContent = `回答错误。${q.explain}`;
+      }
+      document.getElementById('nextQuestionBtn').disabled = false;
+      updateScore();
+    }
+
+    function nextQuestion() {
+      state.quizIndex += 1;
+      if (state.quizIndex < quizData.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('quizProgress').style.width = '100%';
+        showScene('hunt');
+      }
+    }
+
+    function spawnSpark(x, y, container) {
+      const spark = document.createElement('div');
+      spark.className = 'spark';
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      container.appendChild(spark);
+      setTimeout(() => spark.remove(), 600);
+    }
+
+    function createCrate() {
+      const layer = document.getElementById('huntLayer');
+      const crate = document.createElement('div');
+      crate.className = 'crate';
+      crate.textContent = '鸦片箱';
+      const maxX = layer.clientWidth - 80;
+      const minY = Math.max(160, layer.clientHeight * 0.25);
+      const maxY = layer.clientHeight - 140;
+      const x = Math.random() * maxX;
+      const y = minY + Math.random() * (maxY - minY);
+      crate.style.left = `${x}px`;
+      crate.style.top = `${y}px`;
+
+      crate.addEventListener('click', (e) => {
+        if (!state.huntStarted) return;
+        state.huntCaught += 1;
+        state.score += 8;
+        document.getElementById('caughtCount').textContent = state.huntCaught;
+        crate.classList.add('hit');
+        spawnSpark(e.clientX - layer.getBoundingClientRect().left, e.clientY - layer.getBoundingClientRect().top, layer);
+        updateScore();
+        setTimeout(() => crate.remove(), 320);
+      });
+
+      layer.appendChild(crate);
+      setTimeout(() => {
+        if (crate.isConnected && state.huntStarted) {
+          crate.style.transition = 'transform 1.8s linear, opacity 1.8s linear';
+          crate.style.transform = 'translateY(80px)';
+          crate.style.opacity = '.08';
+          setTimeout(() => crate.remove(), 1800);
+        }
+      }, 100);
+    }
+
+    function startHunt() {
+      if (state.huntStarted) return;
+      state.huntStarted = true;
+      document.getElementById('startHuntBtn').disabled = true;
+      document.getElementById('startHuntBtn').textContent = '查缴进行中';
+
+      createCrate();
+      state.crateSpawner = setInterval(() => {
+        createCrate();
+        if (Math.random() > 0.55) createCrate();
+      }, 900);
+
+      state.huntTimer = setInterval(() => {
+        state.huntTimeLeft -= 1;
+        document.getElementById('huntTime').textContent = state.huntTimeLeft;
+        if (state.huntTimeLeft <= 0) {
+          clearInterval(state.huntTimer);
+          clearInterval(state.crateSpawner);
+          state.huntStarted = false;
+          document.getElementById('startHuntBtn').textContent = '查缴完成';
+          setTimeout(() => {
+            setupDestroyStage();
+            showScene('destroy');
+          }, 600);
+        }
+      }, 1000);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 1200);
+    }
+
+    function addSmoke(x, y) {
+      const wrap = document.getElementById('destroyWrap');
+      for (let i = 0; i < 3; i++) {
+        const s = document.createElement('div');
+        s.className = 'smoke';
+        s.style.left = `${x + (Math.random() * 36 - 18)}px`;
+        s.style.top = `${y + (Math.random() * 18 - 9)}px`;
+        s.style.animationDelay = `${i * 0.12}s`;
+        wrap.appendChild(s);
+        setTimeout(() => s.remove(), 2900);
+      }
+    }
+
+    function addBubbles() {
+      const pit = document.getElementById('pit');
+      for (let i = 0; i < 5; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        b.style.left = `${30 + Math.random() * (pit.clientWidth - 60)}px`;
+        b.style.animationDelay = `${Math.random() * .6}s`;
+        pit.appendChild(b);
+        setTimeout(() => b.remove(), 3200);
+      }
+    }
+
+    function setupDestroyStage() {
+      const board = document.getElementById('dragBoard');
+      board.innerHTML = '';
+      state.destroyed = 0;
+      document.getElementById('destroyCount').textContent = '0';
+
+      const total = Math.max(state.destroyTarget, Math.min(10, Math.max(6, Math.floor(state.huntCaught / 2))));
+      state.destroyTarget = total;
+      document.getElementById('destroyTarget').textContent = total;
+
+      for (let i = 0; i < total; i++) {
+        const box = document.createElement('div');
+        box.className = 'draggable';
+        box.textContent = '鸦片箱';
+        box.style.left = `${20 + i * 92}px`;
+        box.style.top = `${56 + (i % 2) * 24}px`;
+        enableDrag(box);
+        board.appendChild(box);
+      }
+    }
+
+    function enableDrag(el) {
+      let offsetX = 0, offsetY = 0, dragging = false;
+
+      const pointerMove = (e) => {
+        if (!dragging) return;
+        const boardRect = document.getElementById('destroyWrap').getBoundingClientRect();
+        const x = e.clientX - boardRect.left - offsetX;
+        const y = e.clientY - boardRect.top - offsetY;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      };
+
+      const pointerUp = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('dragging');
+        window.removeEventListener('pointermove', pointerMove);
+        window.removeEventListener('pointerup', pointerUp);
+
+        const pit = document.getElementById('pit').getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const hit = !(box.right < pit.left || box.left > pit.right || box.bottom < pit.top || box.top > pit.bottom);
+        if (hit) {
+          el.classList.add('destroyed');
+          state.destroyed += 1;
+          state.score += 10;
+          document.getElementById('destroyCount').textContent = state.destroyed;
+          updateScore();
+          addBubbles();
+          addSmoke(box.left + box.width / 2, box.top - 10);
+          showToast('销毁成功！');
+          setTimeout(() => el.remove(), 800);
+
+          if (state.destroyed >= state.destroyTarget) {
+            setTimeout(finishGame, 900);
+          }
+        } else {
+          el.style.transition = 'all .25s ease';
+          const current = [...document.querySelectorAll('.draggable:not(.destroyed)')].indexOf(el);
+          el.style.left = `${20 + Math.max(0, current) * 92}px`;
+          el.style.top = `${56 + (Math.max(0, current) % 2) * 24}px`;
+          setTimeout(() => el.style.transition = '', 280);
+        }
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (el.classList.contains('destroyed')) return;
+        dragging = true;
+        el.classList.add('dragging');
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        el.setPointerCapture?.(e.pointerId);
+        window.addEventListener('pointermove', pointerMove);
+        window.addEventListener('pointerup', pointerUp);
+      });
+    }
+
+    function finishGame() {
+      showScene('result');
+      document.getElementById('finalScore').textContent = state.score;
+      document.getElementById('quizRight').textContent = `${state.quizRight} / ${quizData.length}`;
+      document.getElementById('finalCaught').textContent = state.huntCaught;
+      document.getElementById('finalDestroyed').textContent = state.destroyed;
+
+      let note = '';
+      if (state.score >= 140) {
+        note = '你对虎门销烟的知识掌握较好，也顺利完成了互动任务。教师可进一步引导学生思考：虎门销烟为什么会成为中国近代史的重要事件？它与民族觉醒之间有什么联系？';
+        burstConfetti(30);
+      } else if (state.score >= 90) {
+        note = '你的表现不错，已经了解了虎门销烟的基本史实。建议结合课本继续梳理“背景—经过—意义”三条主线，这样会更容易形成完整的历史认识。';
+      } else {
+        note = '你已经完成了体验任务。接下来可以回顾林则徐、广东虎门、销烟方法和历史意义等核心知识点，再挑战一次会更好。';
+      }
+      document.getElementById('teacherNote').textContent = note;
+    }
+
+    function burstConfetti(n = 20) {
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.top = `${-20 - Math.random() * 200}px`;
+        c.style.background = i % 3 === 0 ? '#f3c96b' : (i % 3 === 1 ? '#77e3ff' : '#ff8fab');
+        c.style.animationDelay = `${Math.random() * .4}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      resetGame();
+      showScene('quiz');
+      renderQuestion();
+    });
+
+    document.getElementById('restartFromStartBtn').addEventListener('click', () => {
+      resetGame();
+      showToast('成绩已重置');
+    });
+
+    document.getElementById('showGuideBtn').addEventListener('click', () => {
+      alert('玩法说明：\n1. 先完成4道历史问答。\n2. 在港口场景中点击鸦片箱进行查缴。\n3. 将鸦片箱拖入销烟池，完成模拟销毁。\n4. 查看最终得分和课堂点评。');
+    });
+
+    document.getElementById('nextQuestionBtn').addEventListener('click', nextQuestion);
+    document.getElementById('backHomeBtn1').addEventListener('click', () => { resetGame(); showScene('start'); });
+    document.getElementById('backHomeBtn2').addEventListener('click', () => { resetGame(); showScene('start'); document.getElementById('startHuntBtn').disabled = false; document.getElementById('startHuntBtn').textContent = '开始查缴'; });
+    document.getElementById('backHomeBtn3').addEventListener('click', () => { resetGame(); showScene('start'); document.getElementById('startHuntBtn').disabled = false; document.getElementById('startHuntBtn').textContent = '开始查缴'; });
+    document.getElementById('playAgainBtn').addEventListener('click', () => { resetGame(); document.getElementById('startHuntBtn').disabled = false; document.getElementById('startHuntBtn').textContent = '开始查缴'; showScene('quiz'); renderQuestion(); });
+    document.getElementById('startHuntBtn').addEventListener('click', startHunt);
+
+    // 初始气泡装饰
+    setInterval(() => {
+      if (!scenes.destroy.classList.contains('active')) return;
+      addBubbles();
+    }, 1800);
+  </script>
+</body>
+</html>

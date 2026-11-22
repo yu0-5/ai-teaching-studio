@@ -1,0 +1,9 @@
+node_modules
+dist
+logs
+.DS_Store
+*.local
+.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

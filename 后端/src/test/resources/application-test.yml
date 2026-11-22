@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:fuchuang;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+app:
+  jwt:
+    secret: test-secret-key-test-secret-key-test-secret-key-1234567890
+    expiration-minutes: 60
+  ai:
+    enabled: false
+    base-url: http://localhost
+    api-key: test
+    model: test-model
+    chat-path: /chat/completions
+    connect-timeout-seconds: 5
+    read-timeout-seconds: 5
+  storage:
+    upload-dir: ${user.dir}/target/test-uploads
+    max-file-size-bytes: 20971520
+    allowed-origins:
+      - http://localhost:5173

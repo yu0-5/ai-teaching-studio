@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>虎门销烟课件预览</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        background: #f3f2ee;
+        color: #1f1f1f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f3f2ee;
+      }
+
+      .viewer {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.92);
+        padding: 10px 14px;
+      }
+
+      .title {
+        min-width: 0;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: rgba(0, 0, 0, 0.46);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      h1 {
+        margin: 2px 0 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 18px;
+        line-height: 1.25;
+      }
+
+      .controls {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 8px;
+      }
+
+      button,
+      .download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 8px;
+        background: #ffffff;
+        color: rgba(0, 0, 0, 0.74);
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        line-height: 1;
+        padding: 0 12px;
+        text-decoration: none;
+      }
+
+      button:hover,
+      .download:hover,
+      .thumb:hover {
+        border-color: rgba(0, 0, 0, 0.24);
+      }
+
+      button:disabled {
+        cursor: default;
+        opacity: 0.42;
+      }
+
+      .page-index {
+        min-width: 54px;
+        color: rgba(0, 0, 0, 0.54);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .stage {
+        display: grid;
+        grid-template-columns: 118px minmax(0, 1fr);
+        gap: 12px;
+        min-height: 0;
+        padding: 12px;
+      }
+
+      .thumbs {
+        min-height: 0;
+        overflow: auto;
+        padding-right: 2px;
+      }
+
+      .thumb {
+        display: block;
+        width: 100%;
+        margin: 0 0 9px;
+        border: 2px solid transparent;
+        border-radius: 7px;
+        background: #ffffff;
+        padding: 4px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+
+      .thumb.is-active {
+        border-color: #111111;
+      }
+
+      .thumb img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: contain;
+      }
+
+      .canvas {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 10px;
+        background: #dedbd4;
+        padding: 14px;
+      }
+
+      .slide {
+        display: block;
+        width: min(100%, calc((100vh - 106px) * 16 / 9));
+        max-height: calc(100vh - 106px);
+        aspect-ratio: 16 / 9;
+        object-fit: contain;
+        background: #ffffff;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+      }
+
+      @media (max-width: 760px) {
+        .toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .controls {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+
+        .stage {
+          grid-template-columns: 1fr;
+        }
+
+        .thumbs {
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+          padding: 0 0 4px;
+        }
+
+        .thumb {
+          width: 96px;
+          flex: 0 0 auto;
+          margin: 0;
+        }
+
+        .slide {
+          width: 100%;
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="viewer">
+      <header class="toolbar">
+        <div class="title">
+          <p class="eyebrow">PowerPoint 原文件预览</p>
+          <h1>虎门销烟 - 课件演示文件</h1>
+        </div>
+        <div class="controls">
+          <button id="prev" type="button" aria-label="上一页">上一页</button>
+          <span id="pageIndex" class="page-index">1 / 9</span>
+          <button id="next" type="button" aria-label="下一页">下一页</button>
+          <a class="download" href="/humen-xiaoyan.pptx" download="虎门销烟-课件演示文件.pptx">下载演示文件</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="演示文件页面">
+        <nav id="thumbs" class="thumbs" aria-label="幻灯片缩略图"></nav>
+        <div class="canvas">
+          <img id="slide" class="slide" alt="第 1 页幻灯片" src="/humen-xiaoyan-ppt-preview/slide-01.png" />
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const slides = Array.from({ length: 9 }, (_, index) => {
+        const page = index + 1;
+        return {
+          alt: `第 ${page} 页幻灯片`,
+          src: `/humen-xiaoyan-ppt-preview/slide-${String(page).padStart(2, '0')}.png`,
+        };
+      });
+
+      const slide = document.getElementById('slide');
+      const pageIndex = document.getElementById('pageIndex');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const thumbs = document.getElementById('thumbs');
+      let activeIndex = 0;
+
+      slides.forEach((item, index) => {
+        const button = document.createElement('button');
+        button.className = 'thumb';
+        button.type = 'button';
+        button.setAttribute('aria-label', `查看第 ${index + 1} 页`);
+        button.innerHTML = `<img src="${item.src}" alt="${item.alt}" loading="lazy" />`;
+        button.addEventListener('click', () => setSlide(index));
+        thumbs.appendChild(button);
+      });
+
+      function setSlide(index) {
+        activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+        const current = slides[activeIndex];
+        slide.src = current.src;
+        slide.alt = current.alt;
+        pageIndex.textContent = `${activeIndex + 1} / ${slides.length}`;
+        prev.disabled = activeIndex === 0;
+        next.disabled = activeIndex === slides.length - 1;
+        thumbs.querySelectorAll('.thumb').forEach((button, thumbIndex) => {
+          button.classList.toggle('is-active', thumbIndex === activeIndex);
+        });
+      }
+
+      prev.addEventListener('click', () => setSlide(activeIndex - 1));
+      next.addEventListener('click', () => setSlide(activeIndex + 1));
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          setSlide(activeIndex - 1);
+        }
+        if (event.key === 'ArrowRight') {
+          setSlide(activeIndex + 1);
+        }
+      });
+
+      setSlide(0);
+    </script>
+  </body>
+</html>
