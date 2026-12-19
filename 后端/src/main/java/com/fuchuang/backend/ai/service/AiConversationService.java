@@ -41,9 +41,14 @@ public class AiConversationService {
         List<RequirementItem> requirements,
         String prompt
     ) {
-        Optional<AiGeneratedPayload> scriptedPayload = humenXiaoyanConversationScript.generate(deck, prompt, safe(selectedBlocks));
-        if (scriptedPayload.isPresent()) {
-            return normalize(scriptedPayload.get(), deck, selectedBlocks, prompt);
+        // 剧本化演示流程默认关闭，只有显式开启时才生效，并在结果中标注演示模式
+        if (aiProperties.isDemoScriptEnabled()) {
+            Optional<AiGeneratedPayload> scriptedPayload = humenXiaoyanConversationScript.generate(deck, prompt, safe(selectedBlocks));
+            if (scriptedPayload.isPresent()) {
+                AiGeneratedPayload marked = normalize(scriptedPayload.get(), deck, selectedBlocks, prompt);
+                marked.setMeta("演示模式 · " + marked.getMeta());
+                return marked;
+            }
         }
 
         if (!aiProperties.isEnabled() || !StringUtils.hasText(aiProperties.getApiKey())) {

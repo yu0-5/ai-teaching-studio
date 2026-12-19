@@ -40,6 +40,7 @@ app:
     chat-path: ${AI_CHAT_PATH:/chat/completions}
     connect-timeout-seconds: ${AI_CONNECT_TIMEOUT_SECONDS:15}
     read-timeout-seconds: ${AI_READ_TIMEOUT_SECONDS:90}
+    demo-script-enabled: ${AI_DEMO_SCRIPT_ENABLED:false}
   storage:
     upload-dir: ${UPLOAD_DIR:${user.dir}/storage/uploads}
     max-file-size-bytes: 20971520

@@ -80,92 +80,95 @@
               <article v-if="previewSlide" class="preview-canvas-frame w-full max-w-[1160px]">
                 <div class="preview-canvas-stage" :style="previewCanvasStyle">
                   <div class="preview-canvas-page">
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="inline-flex items-center gap-2 rounded-full border border-black/8 bg-white/76 px-3 py-1.5 text-[11px] text-black/55">
-                        <span class="h-2 w-2 rounded-full bg-[color:var(--preview-accent)]" />
-                        <span>{{ lessonBrief.subject }}</span>
-                      </div>
-                      <div class="rounded-full border border-black/8 bg-white/76 px-3 py-1.5 text-[11px] text-black/45">
-                        {{ currentSlideLabel }}
+                    <div class="preview-abs preview-badge" :style="boxToPercentStyle(SLIDE_LAYOUT.subjectBadge)">
+                      <span class="h-2 w-2 shrink-0 rounded-full bg-[color:var(--preview-accent)]" />
+                      <span class="truncate">{{ lessonBrief.subject }}</span>
+                    </div>
+                    <div class="preview-abs preview-badge justify-end" :style="boxToPercentStyle(SLIDE_LAYOUT.pageBadge)">
+                      {{ currentSlideLabel }} / 共 {{ totalSlideLabel }} 页
+                    </div>
+
+                    <h3 class="preview-abs preview-title" :style="{ ...boxToPercentStyle(SLIDE_LAYOUT.title), fontSize: fontPtToCqw(SLIDE_FONTS.title) }">
+                      {{ previewSlide.title }}
+                    </h3>
+
+                    <button
+                      class="preview-abs preview-selectable preview-objective"
+                      :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'objective', previewSlide.objective).id) }"
+                      :style="{ ...boxToPercentStyle(SLIDE_LAYOUT.objective), fontSize: fontPtToCqw(SLIDE_FONTS.objective) }"
+                      type="button"
+                      @click="toggleSelection(getSlideSelection(previewSlide, 'objective', previewSlide.objective))"
+                    >
+                      {{ previewSlide.objective }}
+                    </button>
+
+                    <div class="preview-abs preview-panel" :style="boxToPercentStyle(SLIDE_LAYOUT.bulletsPanel)">
+                      <div class="preview-panel-label">页面要点</div>
+                      <div
+                        class="absolute flex flex-col gap-[1.1%] overflow-hidden"
+                        :style="boxToRelativeStyle(SLIDE_LAYOUT.bulletsText, SLIDE_LAYOUT.bulletsPanel)"
+                      >
+                        <button
+                          v-for="(bullet, index) in previewSlide.bullets"
+                          :key="`${previewSlide.id}-${index}`"
+                          class="preview-point preview-selectable text-left"
+                          :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'bullet', bullet, index).id) }"
+                          type="button"
+                          @click="toggleSelection(getSlideSelection(previewSlide, 'bullet', bullet, index))"
+                        >
+                          <span class="preview-point-index">
+                            {{ (index + 1).toString().padStart(2, '0') }}
+                          </span>
+                          <p class="preview-point-text" :style="{ fontSize: fontPtToCqw(SLIDE_FONTS.bullets) }">
+                            {{ bullet }}
+                          </p>
+                        </button>
                       </div>
                     </div>
 
-                    <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_250px]">
-                      <div>
-                        <div class="text-[11px] uppercase tracking-[0.22em] text-black/32">
-                          {{ activeTemplate.name }}
-                        </div>
-                        <h3 class="mt-4 text-[2.3rem] font-semibold leading-[1.02] tracking-[-0.04em] text-black/92">
-                          {{ previewSlide.title }}
-                        </h3>
-                        <button
-                          class="preview-selectable mt-4 max-w-[640px] rounded-[22px] border border-transparent px-4 py-3 text-left text-[1rem] leading-8 text-black/58"
-                          :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'objective', previewSlide.objective).id) }"
-                          type="button"
-                          @click="toggleSelection(getSlideSelection(previewSlide, 'objective', previewSlide.objective))"
-                        >
-                          {{ previewSlide.objective }}
-                        </button>
-
-                        <div class="mt-6 grid gap-3">
-                          <button
-                            v-for="(bullet, index) in previewSlide.bullets"
-                            :key="`${previewSlide.id}-${index}`"
-                            class="preview-point preview-selectable text-left"
-                            :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'bullet', bullet, index).id) }"
-                            type="button"
-                            @click="toggleSelection(getSlideSelection(previewSlide, 'bullet', bullet, index))"
-                          >
-                            <span class="preview-point-index">
-                              {{ (index + 1).toString().padStart(2, '0') }}
-                            </span>
-                            <p class="text-[0.96rem] leading-7 text-black/68">
-                              {{ bullet }}
-                            </p>
-                          </button>
-                        </div>
+                    <div class="preview-abs preview-panel" :style="boxToPercentStyle(SLIDE_LAYOUT.rhythmPanel)">
+                      <div class="preview-panel-label">课堂节奏</div>
+                      <div class="preview-rhythm-value" :style="{ fontSize: fontPtToCqw(SLIDE_FONTS.duration) }">
+                        {{ selectedOutline?.duration ?? lessonBrief.duration }}
                       </div>
+                      <div class="preview-rhythm-tone" :style="{ fontSize: fontPtToCqw(SLIDE_FONTS.tone) }">
+                        {{ selectedOutline?.tone ?? lessonBrief.scenario }}
+                      </div>
+                    </div>
 
-                      <div class="flex flex-col gap-3">
-                        <article class="preview-side-panel">
-                          <div class="text-[10px] uppercase tracking-[0.18em] text-black/34">
-                            页面节奏
-                          </div>
-                          <div class="mt-3 text-[1.35rem] font-semibold text-black/86">
-                            {{ selectedOutline?.duration ?? lessonBrief.duration }}
-                          </div>
-                          <p class="mt-2 text-[12px] leading-6 text-black/48">
-                            {{ selectedOutline?.tone ?? lessonBrief.scenario }}
-                          </p>
-                        </article>
+                    <button
+                      class="preview-abs preview-panel preview-selectable text-left"
+                      :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'narration', previewSlide.narration).id) }"
+                      :style="boxToPercentStyle(SLIDE_LAYOUT.narrationPanel)"
+                      type="button"
+                      @click="toggleSelection(getSlideSelection(previewSlide, 'narration', previewSlide.narration))"
+                    >
+                      <div class="preview-panel-label">讲述提示 · 同步写入演讲者备注</div>
+                      <p class="preview-panel-body" :style="{ fontSize: fontPtToCqw(SLIDE_FONTS.narration) }">
+                        {{ previewSlide.narration }}
+                      </p>
+                    </button>
 
-                        <button
-                          class="preview-side-panel preview-selectable w-full text-left"
-                          :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'narration', previewSlide.narration).id) }"
-                          type="button"
-                          @click="toggleSelection(getSlideSelection(previewSlide, 'narration', previewSlide.narration))"
-                        >
-                          <div class="text-[10px] uppercase tracking-[0.18em] text-black/34">
-                            讲述提示
-                          </div>
-                          <p class="mt-3 text-[12px] leading-6 text-black/54">
-                            {{ previewSlide.narration }}
-                          </p>
-                        </button>
+                    <button
+                      class="preview-abs preview-panel preview-selectable text-left"
+                      :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'visual', previewSlide.visual).id) }"
+                      :style="boxToPercentStyle(SLIDE_LAYOUT.visualPanel)"
+                      type="button"
+                      @click="toggleSelection(getSlideSelection(previewSlide, 'visual', previewSlide.visual))"
+                    >
+                      <div class="preview-panel-label">视觉提示</div>
+                      <p class="preview-panel-body" :style="{ fontSize: fontPtToCqw(SLIDE_FONTS.visual) }">
+                        {{ previewSlide.visual }}
+                      </p>
+                    </button>
 
-                        <button
-                          class="preview-side-panel preview-selectable w-full text-left"
-                          :class="{ 'preview-selectable-active': isSelected(getSlideSelection(previewSlide, 'visual', previewSlide.visual).id) }"
-                          type="button"
-                          @click="toggleSelection(getSlideSelection(previewSlide, 'visual', previewSlide.visual))"
-                        >
-                          <div class="text-[10px] uppercase tracking-[0.18em] text-black/34">
-                            视觉提示
-                          </div>
-                          <p class="mt-3 text-[12px] leading-6 text-black/54">
-                            {{ previewSlide.visual }}
-                          </p>
-                        </button>
+                    <div class="preview-abs preview-panel" :style="boxToPercentStyle(SLIDE_LAYOUT.progressPanel)">
+                      <div class="flex items-center justify-between">
+                        <div class="preview-panel-label">课堂进度</div>
+                        <div class="preview-progress-value">{{ currentIndex + 1 }} / {{ slideDrafts.length }}</div>
+                      </div>
+                      <div class="preview-progress-track" :style="progressTrackStyle">
+                        <div class="preview-progress-fill" :style="progressFillStyle" />
                       </div>
                     </div>
                   </div>
@@ -205,6 +208,14 @@ import { storeToRefs } from 'pinia';
 
 import type { ComposerSelection, SlideDraftCard } from '@/types/studio';
 import { useStudioStore } from '@/stores/studio';
+import {
+  SLIDE_FONTS,
+  SLIDE_LAYOUT,
+  boxToPercentStyle,
+  boxToRelativeStyle,
+  fontPtToCqw,
+  progressFillWidth,
+} from '@/utils/deckLayout';
 
 const studio = useStudioStore();
 const { activeTemplate, composerSelections, deliverablePreviewSource, isPreviewCanvasOpen, lessonBrief, metrics, outline, previewSlide, selectedPreviewSlideId, slideDrafts } = storeToRefs(studio);
@@ -230,6 +241,18 @@ const currentSlideLabel = computed(() =>
 
 const hasPrev = computed(() => currentIndex.value > 0);
 const hasNext = computed(() => currentIndex.value < slideDrafts.value.length - 1);
+
+const totalSlideLabel = computed(() => slideDrafts.value.length.toString().padStart(2, '0'));
+
+// 进度条使用与 PptxGenJS 导出相同的宽度计算，只是换算成面板内的百分比
+const progressTrackStyle = computed(() =>
+  boxToRelativeStyle(SLIDE_LAYOUT.progressTrack, SLIDE_LAYOUT.progressPanel),
+);
+const progressFillStyle = computed(() => {
+  const fillWidth = progressFillWidth(currentIndex.value, slideDrafts.value.length);
+  const percent = SLIDE_LAYOUT.progressTrack.w > 0 ? (fillWidth / SLIDE_LAYOUT.progressTrack.w) * 100 : 0;
+  return { width: `${percent.toFixed(2)}%` };
+});
 
 const previewKindLabel = computed(() => {
   if (deliverablePreviewSource.value?.format === 'docx') {
@@ -454,13 +477,118 @@ onBeforeUnmount(() => {
 .preview-canvas-page {
   position: relative;
   height: 100%;
+  width: 100%;
   border-radius: 24px;
   border: 1px solid rgba(20, 20, 20, 0.08);
   background:
     radial-gradient(circle at top left, rgba(255, 255, 255, 0.96), transparent 38%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 247, 243, 0.84));
-  padding: 22px;
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.preview-abs {
+  position: absolute;
+}
+
+.preview-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.76);
+  padding: 0 0.9cqw;
+  font-size: 0.92cqw;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.preview-title {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: rgba(0, 0, 0, 0.92);
+}
+
+.preview-objective {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0 1.1cqw;
+  text-align: left;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.58);
+}
+
+.preview-panel {
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  background: rgba(255, 255, 255, 0.74);
+  padding: 1.05cqw 1.25cqw;
+}
+
+.preview-panel-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.36);
+}
+
+.preview-panel-body {
+  margin: 0.7cqw 0 0;
+  overflow: hidden;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.preview-rhythm-value {
+  margin-top: 0.7cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.86);
+}
+
+.preview-rhythm-tone {
+  margin-top: 0.4cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(0, 0, 0, 0.48);
+}
+
+.preview-progress-value {
+  font-size: 0.78cqw;
+  color: rgba(0, 0, 0, 0.42);
+}
+
+.preview-progress-track {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6e0d7;
+}
+
+.preview-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--preview-accent);
+  transition: width 240ms ease;
 }
 
 .file-preview-frame {
@@ -483,32 +611,32 @@ onBeforeUnmount(() => {
 
 .preview-point {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 12px;
-  border-radius: 20px;
+  grid-template-columns: 2.5cqw minmax(0, 1fr);
+  gap: 0.85cqw;
+  border-radius: 1.4cqw;
   border: 1px solid rgba(20, 20, 20, 0.08);
   background: rgba(255, 255, 255, 0.74);
-  padding: 14px;
+  padding: 0.75cqw 0.9cqw;
 }
 
 .preview-point-index {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  width: 36px;
+  height: 2.5cqw;
+  width: 2.5cqw;
   border-radius: 999px;
   background: color-mix(in srgb, var(--preview-accent) 14%, white);
   color: color-mix(in srgb, var(--preview-accent) 72%, black);
-  font-size: 11px;
+  font-size: 0.82cqw;
   font-weight: 600;
 }
 
-.preview-side-panel {
-  border-radius: 20px;
-  border: 1px solid rgba(20, 20, 20, 0.08);
-  background: rgba(255, 255, 255, 0.74);
-  padding: 14px;
+.preview-point-text {
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.68);
 }
 
 .preview-selectable {

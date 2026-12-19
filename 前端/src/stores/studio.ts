@@ -26,6 +26,7 @@ import type {
   TemplateTheme,
 } from '@/types/studio';
 import { useSessionStore } from '@/stores/session';
+import { DeckOverflowError } from '@/utils/deckLayout';
 
 const outlineAnchorId = 'outline-current';
 const slidesAnchorId = 'slides-current';
@@ -1251,9 +1252,15 @@ export const useStudioStore = defineStore('studio', () => {
           }
         }
       }
-    } catch {
+    } catch (error) {
       if (account === sessionVersion && composer.value === origin) {
-        backendError.value = '课件导出失败，请重试。';
+        if (error instanceof DeckOverflowError && error.firstIssue) {
+          // 溢出时定位到具体页与字段，方便老师在预览里直接看到问题位置
+          backendError.value = error.firstIssue.message;
+          syncPreviewSelection(error.firstIssue.slideId);
+        } else {
+          backendError.value = '课件导出失败，请重试。';
+        }
       }
     } finally {
       isExporting.value = false;

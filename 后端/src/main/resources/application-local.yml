@@ -18,13 +18,14 @@ app:
     secret: local-secret-key-local-secret-key-local-secret-key-1234567890
     expiration-minutes: 1440
   ai:
-    enabled: false
-    base-url: http://localhost
-    api-key: local
-    model: local-model
-    chat-path: /chat/completions
-    connect-timeout-seconds: 5
-    read-timeout-seconds: 5
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:http://localhost}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4.1-mini}
+    chat-path: ${AI_CHAT_PATH:/chat/completions}
+    connect-timeout-seconds: ${AI_CONNECT_TIMEOUT_SECONDS:15}
+    read-timeout-seconds: ${AI_READ_TIMEOUT_SECONDS:90}
+    demo-script-enabled: ${AI_DEMO_SCRIPT_ENABLED:false}
   storage:
     upload-dir: ${user.dir}/storage/uploads
     max-file-size-bytes: 20971520
